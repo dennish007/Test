@@ -25,7 +25,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            test "$(git show -s --format=%P HEAD)" = "$PR_BASE $PR_HEAD"
+            parents=$(git cat-file commit HEAD | awk '/^$/ { body=1 } !body && /^parent / { print $2 }')
+            test "$parents" = "$(printf '%s\n%s' "$PR_BASE" "$PR_HEAD")"
           fi
           out="$RUNNER_TEMP/harness-build"
           mkdir "$out"
